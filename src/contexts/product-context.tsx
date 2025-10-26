@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, ReactNode, useMemo } from 'react';
+import React, { createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import type { Product, Snapshot, StandardTask, Subtask } from '@/lib/types';
 import { useLocalStorageState } from '@/hooks/use-local-storage-state';
 import { STANDARD_CHECKLIST_TEMPLATE } from '@/lib/constants';
@@ -25,9 +25,11 @@ interface ProductContextType {
 const ProductContext = createContext<ProductContextType | undefined>(undefined);
 
 export function ProductProvider({ children }: { children: ReactNode }) {
-  const [products, setProducts] = useLocalStorageState<Product[]>('products', []);
-  const [snapshots, setSnapshots] = useLocalStorageState<Snapshot[]>('snapshots', []);
+  const [products, setProducts, isProductsLoading] = useLocalStorageState<Product[]>('products', []);
+  const [snapshots, setSnapshots, isSnapshotsLoading] = useLocalStorageState<Snapshot[]>('snapshots', []);
   const { toast } = useToast();
+  
+  const loading = isProductsLoading || isSnapshotsLoading;
 
   const getCompletionPercentage = (product: Product): number => {
     const totalWeight = product.standardTasks.reduce((sum, task) => sum + task.weight, 0);
@@ -123,7 +125,7 @@ export function ProductProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => ({
     products,
     snapshots,
-    loading: false, // In a real app this would be true while loading from an API
+    loading,
     addProduct,
     updateProduct,
     removeProduct,
@@ -133,7 +135,7 @@ export function ProductProvider({ children }: { children: ReactNode }) {
     removeSubtask,
     saveSnapshot,
     getCompletionPercentage,
-  }), [products, snapshots]);
+  }), [products, snapshots, loading]);
 
   return (
     <ProductContext.Provider value={value}>

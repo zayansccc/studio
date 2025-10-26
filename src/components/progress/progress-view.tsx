@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useProducts } from "@/contexts/product-context";
 import { Button } from "@/components/ui/button";
 import { Download, PlusCircle, Save, ChevronLeft, ChevronRight } from "lucide-react";
@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 const PROJECTS_PER_PAGE = 3;
 
 export function ProgressView() {
-  const { products, addProduct, saveSnapshot } = useProducts();
+  const { products, addProduct, saveSnapshot, loading } = useProducts();
   const { toast } = useToast();
   const exportRef = useRef<HTMLDivElement>(null);
   const [currentPage, setCurrentPage] = useState(0);
@@ -22,6 +22,15 @@ export function ProgressView() {
       toast({ title: "Exporting as PNG", description: "Your download will start shortly." });
     }
   };
+
+  if (loading) {
+    return (
+        <div className="flex flex-col items-center justify-center text-center py-16 border-2 border-dashed rounded-lg">
+            <h3 className="text-xl font-semibold">Loading Products...</h3>
+            <p className="text-muted-foreground mt-2 mb-4">Please wait a moment.</p>
+        </div>
+    );
+  }
 
   const totalPages = Math.ceil(products.length / PROJECTS_PER_PAGE);
   const paginatedProducts = products.slice(
