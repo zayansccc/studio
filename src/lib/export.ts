@@ -6,9 +6,18 @@ export const exportAsPng = async (element: HTMLElement, imageFileName: string) =
     return;
   }
   
+  const originalWidth = element.offsetWidth;
+  const originalHeight = element.offsetHeight;
+
+  const isLandscape = originalWidth >= originalHeight;
+
   const canvas = await html2canvas(element, {
     backgroundColor: '#FFFFFF', // Match the app's background
     scale: 3, // Increase resolution for better quality
+    width: isLandscape ? originalWidth : originalHeight,
+    height: isLandscape ? originalHeight : originalWidth,
+    windowWidth: isLandscape ? originalWidth : originalHeight,
+    windowHeight: isLandscape ? originalHeight : originalWidth,
   });
 
   const image = canvas.toDataURL('image/png', 1.0);
