@@ -7,9 +7,10 @@ import { GanttChart } from "./gantt-chart";
 import { useRef } from "react";
 import { exportAsPng } from "@/lib/export";
 import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "../ui/skeleton";
 
 export function RoadmapView() {
-  const { products, snapshots } = useProducts();
+  const { products, snapshots, loading } = useProducts();
   const exportRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   
@@ -19,6 +20,18 @@ export function RoadmapView() {
       toast({ title: "Exporting as PNG", description: "Your download will start shortly." });
     }
   };
+
+  if (loading) {
+    return (
+       <div className="flex flex-col gap-6">
+        <div className="flex justify-between items-center">
+            <h2 className="text-2xl font-bold tracking-tight">Product Roadmap</h2>
+            <Skeleton className="h-10 w-44" />
+        </div>
+        <Skeleton className="h-[400px]" />
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-6">

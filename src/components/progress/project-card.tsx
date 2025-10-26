@@ -1,11 +1,12 @@
 "use client";
 
+import { useRef } from "react";
 import { useProducts } from "@/contexts/product-context";
 import type { Product } from "@/lib/types";
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Calendar as CalendarIcon, GripVertical, Trash2 } from "lucide-react";
+import { Calendar as CalendarIcon, Trash2, Download } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Textarea } from "@/components/ui/textarea";
@@ -25,6 +26,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { exportAsPng } from "@/lib/export";
+import { useToast } from "@/hooks/use-toast";
 
 interface ProjectCardProps {
   product: Product;
@@ -33,9 +36,18 @@ interface ProjectCardProps {
 export function ProjectCard({ product }: ProjectCardProps) {
   const { updateProduct, removeProduct, getCompletionPercentage } = useProducts();
   const completionPercentage = getCompletionPercentage(product);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
+
+  const handleExport = () => {
+    if (cardRef.current) {
+      exportAsPng(cardRef.current, `product-${product.name}`);
+      toast({ title: "Exporting as PNG", description: "Your download will start shortly." });
+    }
+  };
 
   return (
-    <Card className="w-full">
+    <Card className="w-full" ref={cardRef}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 bg-muted/50 rounded-t-lg p-4">
           <Input
             value={product.name}
@@ -43,6 +55,9 @@ export function ProjectCard({ product }: ProjectCardProps) {
             className="text-lg font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent w-1/2"
           />
         <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" onClick={handleExport} className="text-muted-foreground hover:text-foreground">
+              <Download className="h-4 w-4" />
+            </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 hover:text-destructive">

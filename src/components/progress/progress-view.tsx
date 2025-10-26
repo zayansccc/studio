@@ -1,28 +1,17 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useState } from "react";
 import { useProducts } from "@/contexts/product-context";
 import { Button } from "@/components/ui/button";
-import { Download, PlusCircle, Save, ChevronLeft, ChevronRight, ArrowDown } from "lucide-react";
+import { PlusCircle, Save, ChevronLeft, ChevronRight, ArrowDown } from "lucide-react";
 import { ProjectCard } from "./project-card";
-import { exportAsPng } from "@/lib/export";
-import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const PROJECTS_PER_PAGE = 3;
 
 export function ProgressView() {
   const { products, addProduct, saveSnapshot, loading } = useProducts();
-  const { toast } = useToast();
-  const exportRef = useRef<HTMLDivElement>(null);
   const [currentPage, setCurrentPage] = useState(0);
-
-  const handleExport = () => {
-    if (exportRef.current) {
-      exportAsPng(exportRef.current, `product-progress-page-${currentPage + 1}`);
-      toast({ title: "Exporting as PNG", description: "Your download will start shortly." });
-    }
-  };
 
   if (loading) {
     return (
@@ -32,7 +21,6 @@ export function ProgressView() {
           <div className="flex gap-2">
             <Skeleton className="h-10 w-32" />
             <Skeleton className="h-10 w-48" />
-            <Skeleton className="h-10 w-44" />
           </div>
         </div>
         <div className="space-y-6">
@@ -65,13 +53,12 @@ export function ProgressView() {
         <div className="flex flex-wrap gap-2">
           <Button onClick={addProduct}><PlusCircle />Add Product</Button>
           <Button variant="secondary" onClick={saveSnapshot}><Save />Save Weekly Snapshot</Button>
-          <Button variant="outline" onClick={handleExport}><Download />Download as Image</Button>
         </div>
       </div>
       
       {products.length > 0 ? (
         <>
-          <div ref={exportRef} className="space-y-6 bg-background p-4 rounded-lg">
+          <div className="space-y-6 bg-background p-4 rounded-lg">
             {paginatedProducts.map((product, index) => (
                <div key={product.id} className="animate-slide-in" style={{ animationDelay: `${index * 100}ms`}}>
                 <ProjectCard product={product} />
