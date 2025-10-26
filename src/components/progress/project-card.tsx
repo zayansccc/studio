@@ -1,0 +1,145 @@
+"use client";
+
+import { useProducts } from "@/contexts/product-context";
+import type { Product } from "@/lib/types";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Calendar as CalendarIcon, GripVertical, Trash2 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
+import { format, parseISO } from "date-fns";
+import { cn } from "@/lib/utils";
+import { Checklist } from "./checklist";
+import { Subtasks } from "./subtasks";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
+interface ProjectCardProps {
+  product: Product;
+}
+
+export function ProjectCard({ product }: ProjectCardProps) {
+  const { updateProduct, removeProduct, getCompletionPercentage } = useProducts();
+  const completionPercentage = getCompletionPercentage(product);
+
+  return (
+    <Card className="w-full">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 bg-muted/50 rounded-t-lg p-4">
+          <Input
+            value={product.name}
+            onChange={(e) => updateProduct(product.id, { name: e.target.value })}
+            className="text-lg font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent w-1/2"
+          />
+        <div className="flex items-center gap-2">
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 hover:text-destructive">
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete the product
+                    "{product.name}" and all of its data.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => removeProduct(product.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+        </div>
+      </CardHeader>
+      <CardContent className="p-4 grid gap-6">
+        <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid gap-2">
+                <label className="text-sm font-medium">Start Date</label>
+                 <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !product.startDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {product.startDate ? format(parseISO(product.startDate), "PPP") : <span>Pick a date</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0">
+                    <Calendar
+                      mode="single"
+                      selected={parseISO(product.startDate)}
+                      onSelect={(date) => updateProduct(product.id, { startDate: date?.toISOString() ?? '' })}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+            </div>
+            <div className="grid gap-2">
+                <label className="text-sm font-medium">End Date</label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !product.endDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {product.endDate ? format(parseISO(product.endDate), "PPP") : <span>Pick a date</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0">
+                    <Calendar
+                      mode="single"
+                      selected={parseISO(product.endDate)}
+                      onSelect={(date) => updateProduct(product.id, { endDate: date?.toISOString() ?? '' })}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+            </div>
+        </div>
+
+        <div className="grid gap-2">
+          <label className="text-sm font-medium">Main Progress</label>
+          <div className="flex items-center gap-4">
+              <Progress value={completionPercentage} className="w-full h-3" />
+              <span className="text-sm font-semibold text-primary">{completionPercentage}%</span>
+          </div>
+          <Checklist product={product} />
+        </div>
+        
+        <Subtasks product={product} />
+        
+        <div className="grid gap-2">
+            <label className="text-sm font-medium">Notes</label>
+            <Textarea 
+                value={product.notes}
+                onChange={(e) => updateProduct(product.id, { notes: e.target.value })}
+                placeholder="Add any relevant notes for this product..."
+                className="min-h-[100px]"
+            />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
