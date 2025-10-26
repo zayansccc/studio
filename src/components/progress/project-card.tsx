@@ -52,7 +52,7 @@ export function ProjectCard({ product }: ProjectCardProps) {
           <Input
             value={product.name}
             onChange={(e) => updateProduct(product.id, { name: e.target.value })}
-            className="text-lg font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent w-1/2"
+            className="text-2xl font-bold text-primary border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent w-1/2"
           />
         <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" onClick={handleExport} className="text-muted-foreground hover:text-foreground">
