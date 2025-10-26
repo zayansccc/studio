@@ -3,7 +3,7 @@
 import type { Product, Snapshot } from "@/lib/types";
 import { useProducts } from "@/contexts/product-context";
 import { addMonths, differenceInDays, eachMonthOfInterval, endOfMonth, format, isToday, parseISO, startOfMonth } from "date-fns";
-import { useMemo } from "react";
+import React, { useMemo, Fragment } from "react";
 
 interface GanttChartProps {
     products: Product[];
@@ -25,8 +25,19 @@ export function GanttChart({ products, snapshots }: GanttChartProps) {
             };
         }
 
-        const startDates = products.map(p => parseISO(p.startDate));
-        const endDates = products.map(p => parseISO(p.endDate));
+        const startDates = products.filter(p => p.startDate).map(p => parseISO(p.startDate));
+        const endDates = products.filter(p => p.endDate).map(p => parseISO(p.endDate));
+
+        if (startDates.length === 0 || endDates.length === 0) {
+            const now = new Date();
+            const start = startOfMonth(now);
+            const end = endOfMonth(addMonths(now, 5));
+            return {
+                timeRange: { start, end },
+                months: eachMonthOfInterval({ start, end }),
+                totalDays: differenceInDays(end, start) + 1,
+            };
+        }
 
         const minDate = new Date(Math.min(...startDates.map(d => d.getTime())));
         const maxDate = new Date(Math.max(...endDates.map(d => d.getTime())));
@@ -44,6 +55,9 @@ export function GanttChart({ products, snapshots }: GanttChartProps) {
     const latestSnapshot = snapshots.length > 0 ? snapshots[0] : null;
 
     const getPositionAndWidth = (startDateStr: string, endDateStr: string) => {
+        if (!startDateStr || !endDateStr) {
+            return { left: '0%', width: '0%' };
+        }
         const startDate = parseISO(startDateStr);
         const endDate = parseISO(endDateStr);
         const offset = differenceInDays(startDate, timeRange.start);
@@ -103,7 +117,7 @@ export function GanttChart({ products, snapshots }: GanttChartProps) {
                         const newProgress = Math.max(0, currentProgress - lastProgress);
 
                         return (
-                            <React.Fragment key={product.id}>
+                            <Fragment key={product.id}>
                                 <div className="p-2 border-b border-r text-sm font-medium truncate">{product.name}</div>
                                 <div className="relative flex items-center h-12 border-b p-2">
                                     <div className="absolute h-6 rounded bg-secondary" style={{ left, width }}>
@@ -128,7 +142,7 @@ export function GanttChart({ products, snapshots }: GanttChartProps) {
                                         </div>
                                     </div>
                                 </div>
-                            </React.Fragment>
+                            </Fragment>
                         );
                     })}
                 </div>
