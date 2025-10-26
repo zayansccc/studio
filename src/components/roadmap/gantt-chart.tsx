@@ -2,7 +2,7 @@
 
 import type { Product, Snapshot } from "@/lib/types";
 import { useProducts } from "@/contexts/product-context";
-import { addMonths, differenceInDays, eachMonthOfInterval, endOfMonth, format, isToday, parseISO, startOfMonth } from "date-fns";
+import { addMonths, differenceInDays, eachMonthOfInterval, endOfMonth, format, isAfter, isBefore, parseISO, startOfMonth } from "date-fns";
 import React, { useMemo, Fragment } from "react";
 
 interface GanttChartProps {
@@ -14,33 +14,26 @@ export function GanttChart({ products, snapshots }: GanttChartProps) {
     const { getCompletionPercentage } = useProducts();
 
     const { timeRange, months, totalDays } = useMemo(() => {
-        if (products.length === 0) {
-            const now = new Date();
+        const now = new Date();
+        let allDates: Date[] = [now];
+
+        products.forEach(p => {
+            if (p.startDate) allDates.push(parseISO(p.startDate));
+            if (p.endDate) allDates.push(parseISO(p.endDate));
+        });
+        
+        if (allDates.length === 1 && products.length === 0) {
             const start = startOfMonth(now);
             const end = endOfMonth(addMonths(now, 5));
-            return {
+             return {
                 timeRange: { start, end },
                 months: eachMonthOfInterval({ start, end }),
                 totalDays: differenceInDays(end, start) + 1,
             };
         }
 
-        const startDates = products.filter(p => p.startDate).map(p => parseISO(p.startDate));
-        const endDates = products.filter(p => p.endDate).map(p => parseISO(p.endDate));
-
-        if (startDates.length === 0 || endDates.length === 0) {
-            const now = new Date();
-            const start = startOfMonth(now);
-            const end = endOfMonth(addMonths(now, 5));
-            return {
-                timeRange: { start, end },
-                months: eachMonthOfInterval({ start, end }),
-                totalDays: differenceInDays(end, start) + 1,
-            };
-        }
-
-        const minDate = new Date(Math.min(...startDates.map(d => d.getTime())));
-        const maxDate = new Date(Math.max(...endDates.map(d => d.getTime())));
+        const minDate = new Date(Math.min(...allDates.map(d => d.getTime())));
+        const maxDate = new Date(Math.max(...allDates.map(d => d.getTime())));
 
         const start = startOfMonth(minDate);
         const end = endOfMonth(maxDate);
@@ -69,7 +62,11 @@ export function GanttChart({ products, snapshots }: GanttChartProps) {
         };
     };
     
-    const todayPosition = `${(differenceInDays(new Date(), timeRange.start) / totalDays) * 100}%`;
+    const today = new Date();
+    const todayPosition = isAfter(today, timeRange.start) && isBefore(today, timeRange.end)
+        ? `${(differenceInDays(today, timeRange.start) / totalDays) * 100}%`
+        : null;
+
 
     return (
         <div className="relative overflow-x-auto">
@@ -103,9 +100,11 @@ export function GanttChart({ products, snapshots }: GanttChartProps) {
                 </div>
 
                 {/* Today Marker */}
-                <div className="absolute top-0 bottom-0 z-10 w-0.5 bg-primary/50" style={{ left: todayPosition }}>
-                    <div className="absolute -top-5 -translate-x-1/2 px-2 py-0.5 text-xs bg-primary text-primary-foreground rounded-full">Today</div>
-                </div>
+                {todayPosition && (
+                  <div className="absolute top-0 bottom-0 z-10 w-0.5 bg-primary/50" style={{ left: todayPosition }}>
+                      <div className="absolute -top-5 -translate-x-1/2 px-2 py-0.5 text-xs bg-primary text-primary-foreground rounded-full">Today</div>
+                  </div>
+                )}
 
                 {/* Product Rows */}
                 <div className="relative z-0 grid" style={{ gridTemplateColumns: `150px 1fr`}}>
@@ -136,7 +135,7 @@ export function GanttChart({ products, snapshots }: GanttChartProps) {
                                             className="absolute h-full rounded bg-accent" 
                                             style={{ width: `${newProgress}%`, left: `${lastProgress}%`}}
                                             title={`New Progress: +${newProgress}%`}
-                                        ></div>
+                                         ></div>
                                         <div className="absolute inset-0 flex items-center justify-end pr-2 text-xs font-bold text-white mix-blend-difference">
                                             {currentProgress}%
                                         </div>

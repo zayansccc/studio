@@ -7,8 +7,8 @@ export const exportAsPng = async (element: HTMLElement, imageFileName: string) =
   }
   
   const canvas = await html2canvas(element, {
-    backgroundColor: '#F0F0F0', // Match the app's background
-    scale: 2, // Increase resolution for better quality
+    backgroundColor: '#FFFFFF', // Match the app's background
+    scale: 3, // Increase resolution for better quality
   });
 
   const image = canvas.toDataURL('image/png', 1.0);

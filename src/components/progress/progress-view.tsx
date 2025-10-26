@@ -3,10 +3,11 @@
 import { useRef, useState, useEffect } from "react";
 import { useProducts } from "@/contexts/product-context";
 import { Button } from "@/components/ui/button";
-import { Download, PlusCircle, Save, ChevronLeft, ChevronRight } from "lucide-react";
+import { Download, PlusCircle, Save, ChevronLeft, ChevronRight, ArrowDown } from "lucide-react";
 import { ProjectCard } from "./project-card";
 import { exportAsPng } from "@/lib/export";
 import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const PROJECTS_PER_PAGE = 3;
 
@@ -18,17 +19,27 @@ export function ProgressView() {
 
   const handleExport = () => {
     if (exportRef.current) {
-      exportAsPng(exportRef.current, "product-progress");
+      exportAsPng(exportRef.current, `product-progress-page-${currentPage + 1}`);
       toast({ title: "Exporting as PNG", description: "Your download will start shortly." });
     }
   };
 
   if (loading) {
     return (
-        <div className="flex flex-col items-center justify-center text-center py-16 border-2 border-dashed rounded-lg">
-            <h3 className="text-xl font-semibold">Loading Products...</h3>
-            <p className="text-muted-foreground mt-2 mb-4">Please wait a moment.</p>
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <h2 className="text-2xl font-bold tracking-tight">Project Progress</h2>
+          <div className="flex gap-2">
+            <Skeleton className="h-10 w-32" />
+            <Skeleton className="h-10 w-48" />
+            <Skeleton className="h-10 w-44" />
+          </div>
         </div>
+        <div className="space-y-6">
+          <Skeleton className="h-96" />
+          <Skeleton className="h-96" />
+        </div>
+      </div>
     );
   }
 
@@ -51,7 +62,7 @@ export function ProgressView() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h2 className="text-2xl font-bold tracking-tight">Project Progress</h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button onClick={addProduct}><PlusCircle />Add Product</Button>
           <Button variant="secondary" onClick={saveSnapshot}><Save />Save Weekly Snapshot</Button>
           <Button variant="outline" onClick={handleExport}><Download />Download as Image</Button>
@@ -68,7 +79,7 @@ export function ProgressView() {
             ))}
           </div>
           {totalPages > 1 && (
-            <div className="flex items-center justify-end space-x-2 py-4">
+            <div className="flex items-center justify-center space-x-2 py-4">
               <Button
                 variant="outline"
                 size="sm"
@@ -89,6 +100,14 @@ export function ProgressView() {
               >
                 Next
                 <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+           {totalPages > 1 && currentPage < totalPages - 1 && (
+            <div className="flex justify-center">
+              <Button variant="ghost" onClick={goToNextPage}>
+                <ArrowDown className="h-5 w-5 mr-2" />
+                Next Page
               </Button>
             </div>
           )}
