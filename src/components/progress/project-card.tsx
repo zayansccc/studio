@@ -83,79 +83,85 @@ export function ProjectCard({ product }: ProjectCardProps) {
             </AlertDialog>
         </div>
       </CardHeader>
-      <CardContent className="p-4 grid gap-6">
-        <div className="grid sm:grid-cols-2 gap-4">
-            <div className="grid gap-2">
-                <label className="text-sm font-medium">Start Date</label>
-                 <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant={"outline"}
-                      className={cn(
-                        "w-full justify-start text-left font-normal",
-                        !product.startDate && "text-muted-foreground"
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {product.startDate ? format(parseISO(product.startDate), "PPP") : <span>Pick a date</span>}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0">
-                    <Calendar
-                      mode="single"
-                      selected={parseISO(product.startDate)}
-                      onSelect={(date) => updateProduct(product.id, { startDate: date?.toISOString() ?? '' })}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
+      <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+        {/* Left Column */}
+        <div className="flex flex-col gap-6">
+          <div className="grid gap-2">
+            <label className="text-sm font-medium">Main Progress</label>
+            <div className="flex items-center gap-4">
+                <Progress value={completionPercentage} className="w-full h-3" />
+                <span className="text-sm font-semibold text-primary">{completionPercentage}%</span>
             </div>
-            <div className="grid gap-2">
-                <label className="text-sm font-medium">End Date</label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant={"outline"}
-                      className={cn(
-                        "w-full justify-start text-left font-normal",
-                        !product.endDate && "text-muted-foreground"
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {product.endDate ? format(parseISO(product.endDate), "PPP") : <span>Pick a date</span>}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0">
-                    <Calendar
-                      mode="single"
-                      selected={parseISO(product.endDate)}
-                      onSelect={(date) => updateProduct(product.id, { endDate: date?.toISOString() ?? '' })}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-            </div>
+            <Checklist product={product} />
+          </div>
+          
+          <Subtasks product={product} />
         </div>
 
-        <div className="grid gap-2">
-          <label className="text-sm font-medium">Main Progress</label>
-          <div className="flex items-center gap-4">
-              <Progress value={completionPercentage} className="w-full h-3" />
-              <span className="text-sm font-semibold text-primary">{completionPercentage}%</span>
+        {/* Right Column */}
+        <div className="flex flex-col gap-6">
+          <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                  <label className="text-sm font-medium">Start Date</label>
+                   <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant={"outline"}
+                        className={cn(
+                          "w-full justify-start text-left font-normal",
+                          !product.startDate && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {product.startDate ? format(parseISO(product.startDate), "PPP") : <span>Pick a date</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={parseISO(product.startDate)}
+                        onSelect={(date) => updateProduct(product.id, { startDate: date?.toISOString() ?? '' })}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+              </div>
+              <div className="grid gap-2">
+                  <label className="text-sm font-medium">End Date</label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant={"outline"}
+                        className={cn(
+                          "w-full justify-start text-left font-normal",
+                          !product.endDate && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {product.endDate ? format(parseISO(product.endDate), "PPP") : <span>Pick a date</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={parseISO(product.endDate)}
+                        onSelect={(date) => updateProduct(product.id, { endDate: date?.toISOString() ?? '' })}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+              </div>
           </div>
-          <Checklist product={product} />
-        </div>
-        
-        <Subtasks product={product} />
-        
-        <div className="grid gap-2">
-            <label className="text-sm font-medium">Notes</label>
-            <Textarea 
-                value={product.notes}
-                onChange={(e) => updateProduct(product.id, { notes: e.target.value })}
-                placeholder="Add any relevant notes for this product..."
-                className="min-h-[100px]"
-            />
+          
+          <div className="grid gap-2">
+              <label className="text-sm font-medium">Notes</label>
+              <Textarea 
+                  value={product.notes}
+                  onChange={(e) => updateProduct(product.id, { notes: e.target.value })}
+                  placeholder="Add any relevant notes for this product..."
+                  className="min-h-[160px] text-sm"
+              />
+          </div>
         </div>
       </CardContent>
     </Card>
