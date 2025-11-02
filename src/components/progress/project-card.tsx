@@ -48,19 +48,22 @@ export function ProjectCard({ product }: ProjectCardProps) {
 
   return (
     <Card className="w-full" ref={cardRef}>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 bg-muted/50 rounded-t-lg p-4">
+      <CardHeader 
+        className="flex flex-row items-center justify-between space-y-0 rounded-t-lg p-4"
+        style={{ backgroundColor: '#4F008C' }}
+      >
           <Input
             value={product.name}
             onChange={(e) => updateProduct(product.id, { name: e.target.value })}
-            className="text-5xl font-bold text-primary border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent w-2/3"
+            className="text-5xl font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent w-2/3 text-primary-foreground"
           />
         <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={handleExport} className="text-muted-foreground hover:text-foreground">
+            <Button variant="ghost" size="icon" onClick={handleExport} className="text-primary-foreground hover:bg-white/20 hover:text-primary-foreground">
               <Download className="h-4 w-4" />
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 hover:text-destructive">
+                <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-destructive/80 hover:text-destructive-foreground">
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </AlertDialogTrigger>
