@@ -1,17 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useProducts } from "@/contexts/product-context";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Save, ChevronLeft, ChevronRight, ArrowDown } from "lucide-react";
+import { PlusCircle, Save, ChevronLeft, ChevronRight, ArrowDown, Download } from "lucide-react";
 import { ProjectCard } from "./project-card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { exportAsPng } from "@/lib/export";
+import { useToast } from "@/hooks/use-toast";
 
 const PROJECTS_PER_PAGE = 3;
 
 export function ProgressView() {
   const { products, addProduct, saveSnapshot, loading } = useProducts();
   const [currentPage, setCurrentPage] = useState(0);
+  const exportRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
+
+  const handleExport = () => {
+    if (exportRef.current) {
+      exportAsPng(exportRef.current, `products-page-${currentPage + 1}`);
+      toast({ title: "Exporting as PNG", description: "Your download will start shortly." });
+    }
+  };
 
   if (loading) {
     return (
@@ -53,12 +64,13 @@ export function ProgressView() {
         <div className="flex flex-wrap gap-2">
           <Button onClick={addProduct}><PlusCircle />Add Product</Button>
           <Button variant="secondary" onClick={saveSnapshot}><Save />Save Weekly Snapshot</Button>
+          <Button variant="outline" onClick={handleExport}><Download />Download Page as PNG</Button>
         </div>
       </div>
       
       {products.length > 0 ? (
         <>
-          <div className="space-y-6 bg-background p-4 rounded-lg">
+          <div ref={exportRef} className="space-y-6 bg-background p-4 rounded-lg">
             {paginatedProducts.map((product, index) => (
                <div key={product.id} className="animate-slide-in" style={{ animationDelay: `${index * 100}ms`}}>
                 <ProjectCard product={product} />

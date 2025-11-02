@@ -1,12 +1,11 @@
 "use client";
 
-import { useRef } from "react";
 import { useProducts } from "@/contexts/product-context";
 import type { Product } from "@/lib/types";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Calendar as CalendarIcon, Trash2, Download } from "lucide-react";
+import { Calendar as CalendarIcon, Trash2 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,8 +25,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { exportAsPng } from "@/lib/export";
-import { useToast } from "@/hooks/use-toast";
 
 interface ProjectCardProps {
   product: Product;
@@ -36,18 +33,9 @@ interface ProjectCardProps {
 export function ProjectCard({ product }: ProjectCardProps) {
   const { updateProduct, removeProduct, getCompletionPercentage } = useProducts();
   const completionPercentage = getCompletionPercentage(product);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const { toast } = useToast();
-
-  const handleExport = () => {
-    if (cardRef.current) {
-      exportAsPng(cardRef.current, `product-${product.name}`);
-      toast({ title: "Exporting as PNG", description: "Your download will start shortly." });
-    }
-  };
 
   return (
-    <Card className="w-full" ref={cardRef}>
+    <Card className="w-full">
       <CardHeader 
         className="flex flex-row items-center justify-between space-y-0 rounded-t-lg p-4"
         style={{ backgroundColor: '#4F008C' }}
@@ -58,9 +46,6 @@ export function ProjectCard({ product }: ProjectCardProps) {
             className="text-5xl font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent w-2/3 text-primary-foreground"
           />
         <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={handleExport} className="text-primary-foreground hover:bg-white/20 hover:text-primary-foreground">
-              <Download className="h-4 w-4" />
-            </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-destructive/80 hover:text-destructive-foreground">
