@@ -35,121 +35,123 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
   const completionPercentage = getCompletionPercentage(product);
 
   return (
-    <Card className="w-full" ref={ref}>
-      <CardHeader 
-        className="flex flex-row items-center justify-between space-y-0 rounded-t-lg p-4"
-        style={{ backgroundColor: '#4F008C' }}
-      >
-          <Input
-            value={product.name}
-            onChange={(e) => updateProduct(product.id, { name: e.target.value })}
-            className="text-5xl font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent w-2/3 text-primary-foreground"
-          />
-        <div className="flex items-center gap-2">
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-destructive/80 hover:text-destructive-foreground">
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete the product
-                    "{product.name}" and all of its data.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => removeProduct(product.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-        </div>
-      </CardHeader>
-      <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* Left Column */}
-        <div className="flex flex-col gap-6">
-          <div className="grid gap-2">
-            <label className="text-sm font-medium">Main Progress</label>
-            <div className="flex items-center gap-4">
-                <Progress value={completionPercentage} className="w-full h-3" />
-                <span className="text-sm font-semibold text-primary">{completionPercentage}%</span>
+    <div ref={ref}>
+      <Card className="w-full">
+        <CardHeader 
+          className="flex flex-row items-center justify-between space-y-0 rounded-t-lg p-4"
+          style={{ backgroundColor: '#4F008C' }}
+        >
+            <Input
+              value={product.name}
+              onChange={(e) => updateProduct(product.id, { name: e.target.value })}
+              className="text-5xl font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent w-2/3 text-primary-foreground"
+            />
+          <div className="flex items-center gap-2">
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-destructive/80 hover:text-destructive-foreground">
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This action cannot be undone. This will permanently delete the product
+                      "{product.name}" and all of its data.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => removeProduct(product.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+          </div>
+        </CardHeader>
+        <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+          {/* Left Column */}
+          <div className="flex flex-col gap-6">
+            <div className="grid gap-2">
+              <label className="text-sm font-medium">Main Progress</label>
+              <div className="flex items-center gap-4">
+                  <Progress value={completionPercentage} className="w-full h-3" />
+                  <span className="text-sm font-semibold text-primary">{completionPercentage}%</span>
+              </div>
+              <Checklist product={product} />
             </div>
-            <Checklist product={product} />
+            
+            <Subtasks product={product} />
           </div>
-          
-          <Subtasks product={product} />
-        </div>
 
-        {/* Right Column */}
-        <div className="flex flex-col gap-6">
-          <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                  <label className="text-sm font-medium">Start Date</label>
-                   <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant={"outline"}
-                        className={cn(
-                          "w-full justify-start text-left font-normal",
-                          !product.startDate && "text-muted-foreground"
-                        )}
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {product.startDate ? format(parseISO(product.startDate), "PPP") : <span>Pick a date</span>}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
-                      <Calendar
-                        mode="single"
-                        selected={product.startDate ? parseISO(product.startDate) : undefined}
-                        onSelect={(date) => updateProduct(product.id, { startDate: date?.toISOString() ?? '' })}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-              </div>
-              <div className="grid gap-2">
-                  <label className="text-sm font-medium">End Date</label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant={"outline"}
-                        className={cn(
-                          "w-full justify-start text-left font-normal",
-                          !product.endDate && "text-muted-foreground"
-                        )}
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {product.endDate ? format(parseISO(product.endDate), "PPP") : <span>Pick a date</span>}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
-                      <Calendar
-                        mode="single"
-                        selected={product.endDate ? parseISO(product.endDate) : undefined}
-                        onSelect={(date) => updateProduct(product.id, { endDate: date?.toISOString() ?? '' })}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-              </div>
+          {/* Right Column */}
+          <div className="flex flex-col gap-6">
+            <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                    <label className="text-sm font-medium">Start Date</label>
+                     <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant={"outline"}
+                          className={cn(
+                            "w-full justify-start text-left font-normal",
+                            !product.startDate && "text-muted-foreground"
+                          )}
+                        >
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {product.startDate ? format(parseISO(product.startDate), "PPP") : <span>Pick a date</span>}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0">
+                        <Calendar
+                          mode="single"
+                          selected={product.startDate ? parseISO(product.startDate) : undefined}
+                          onSelect={(date) => updateProduct(product.id, { startDate: date?.toISOString() ?? '' })}
+                          initialFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                </div>
+                <div className="grid gap-2">
+                    <label className="text-sm font-medium">End Date</label>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant={"outline"}
+                          className={cn(
+                            "w-full justify-start text-left font-normal",
+                            !product.endDate && "text-muted-foreground"
+                          )}
+                        >
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {product.endDate ? format(parseISO(product.endDate), "PPP") : <span>Pick a date</span>}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0">
+                        <Calendar
+                          mode="single"
+                          selected={product.endDate ? parseISO(product.endDate) : undefined}
+                          onSelect={(date) => updateProduct(product.id, { endDate: date?.toISOString() ?? '' })}
+                          initialFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                </div>
+            </div>
+            
+            <div className="grid gap-2">
+                <label className="text-sm font-medium">Notes</label>
+                <Textarea 
+                    value={product.notes}
+                    onChange={(e) => updateProduct(product.id, { notes: e.target.value })}
+                    placeholder="Add any relevant notes for this product..."
+                    className="min-h-[160px] text-sm"
+                />
+            </div>
           </div>
-          
-          <div className="grid gap-2">
-              <label className="text-sm font-medium">Notes</label>
-              <Textarea 
-                  value={product.notes}
-                  onChange={(e) => updateProduct(product.id, { notes: e.target.value })}
-                  placeholder="Add any relevant notes for this product..."
-                  className="min-h-[160px] text-sm"
-              />
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </div>
   );
 });
 ProjectCard.displayName = "ProjectCard";
