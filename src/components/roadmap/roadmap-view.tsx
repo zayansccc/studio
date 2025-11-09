@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import { GanttChart } from "./gantt-chart";
 import { useRef } from "react";
-import { exportAsPng } from "@/lib/export";
+import { exportAsJpg } from "@/lib/export";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "../ui/skeleton";
 
@@ -16,8 +16,8 @@ export function RoadmapView() {
   
   const handleExport = () => {
     if (exportRef.current) {
-      exportAsPng(exportRef.current, "product-roadmap");
-      toast({ title: "Exporting as PNG", description: "Your download will start shortly." });
+      exportAsJpg(exportRef.current, "product-roadmap");
+      toast({ title: "Exporting as JPG", description: "Your download will start shortly." });
     }
   };
 

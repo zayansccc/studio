@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PlusCircle, Save, ChevronLeft, ChevronRight, ArrowDown, Download } from "lucide-react";
 import { ProjectCard } from "./project-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { exportAsPng } from "@/lib/export";
+import { exportAsJpg } from "@/lib/export";
 import { useToast } from "@/hooks/use-toast";
 
 const PROJECTS_PER_PAGE = 3;
@@ -25,8 +25,8 @@ export function ProgressView() {
 
   const handleExport = () => {
     if (exportRef.current) {
-      exportAsPng(exportRef.current, `products-page-${currentPage + 1}`);
-      toast({ title: "Exporting as PNG", description: "Your download will start shortly." });
+      exportAsJpg(exportRef.current, `products-page-${currentPage + 1}`);
+      toast({ title: "Exporting as JPG", description: "Your download will start shortly." });
     }
   };
 
@@ -70,7 +70,7 @@ export function ProgressView() {
         <div className="flex flex-wrap gap-2">
           <Button onClick={addProduct}><PlusCircle />Add Product</Button>
           <Button variant="secondary" onClick={saveSnapshot}><Save />Save Weekly Snapshot</Button>
-          <Button variant="outline" onClick={handleExport}><Download />Download Page as PNG</Button>
+          <Button variant="outline" onClick={handleExport}><Download />Download Page as JPG</Button>
         </div>
       </div>
       
