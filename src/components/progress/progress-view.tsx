@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, forwardRef } from "react";
 import { useProducts } from "@/contexts/product-context";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Save, ChevronLeft, ChevronRight, ArrowDown, Download } from "lucide-react";
@@ -10,6 +10,12 @@ import { exportAsPng } from "@/lib/export";
 import { useToast } from "@/hooks/use-toast";
 
 const PROJECTS_PER_PAGE = 3;
+
+// ForwardRef is needed to pass the ref to the underlying div
+const ExportWrapper = forwardRef<HTMLDivElement, { children: React.ReactNode, className?: string, style?: React.CSSProperties }>(({ children, ...props }, ref) => {
+  return <div ref={ref} {...props}>{children}</div>
+});
+ExportWrapper.displayName = 'ExportWrapper';
 
 export function ProgressView() {
   const { products, addProduct, saveSnapshot, loading } = useProducts();
@@ -70,13 +76,13 @@ export function ProgressView() {
       
       {products.length > 0 ? (
         <>
-          <div ref={exportRef} className="space-y-6 bg-background p-4 rounded-lg">
+          <ExportWrapper ref={exportRef} className="space-y-6 bg-background p-4 rounded-lg">
             {paginatedProducts.map((product, index) => (
                <div key={product.id} className="animate-slide-in" style={{ animationDelay: `${index * 100}ms`}}>
                 <ProjectCard product={product} />
                </div>
             ))}
-          </div>
+          </ExportWrapper>
           {totalPages > 1 && (
             <div className="flex items-center justify-center space-x-2 py-4">
               <Button

@@ -1,5 +1,5 @@
 "use client";
-
+import React from 'react';
 import { useProducts } from "@/contexts/product-context";
 import type { Product } from "@/lib/types";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -30,12 +30,12 @@ interface ProjectCardProps {
   product: Product;
 }
 
-export function ProjectCard({ product }: ProjectCardProps) {
+export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({ product }, ref) => {
   const { updateProduct, removeProduct, getCompletionPercentage } = useProducts();
   const completionPercentage = getCompletionPercentage(product);
 
   return (
-    <Card className="w-full">
+    <Card className="w-full" ref={ref}>
       <CardHeader 
         className="flex flex-row items-center justify-between space-y-0 rounded-t-lg p-4"
         style={{ backgroundColor: '#4F008C' }}
@@ -104,7 +104,7 @@ export function ProjectCard({ product }: ProjectCardProps) {
                     <PopoverContent className="w-auto p-0">
                       <Calendar
                         mode="single"
-                        selected={parseISO(product.startDate)}
+                        selected={product.startDate ? parseISO(product.startDate) : undefined}
                         onSelect={(date) => updateProduct(product.id, { startDate: date?.toISOString() ?? '' })}
                         initialFocus
                       />
@@ -129,7 +129,7 @@ export function ProjectCard({ product }: ProjectCardProps) {
                     <PopoverContent className="w-auto p-0">
                       <Calendar
                         mode="single"
-                        selected={parseISO(product.endDate)}
+                        selected={product.endDate ? parseISO(product.endDate) : undefined}
                         onSelect={(date) => updateProduct(product.id, { endDate: date?.toISOString() ?? '' })}
                         initialFocus
                       />
@@ -151,4 +151,5 @@ export function ProjectCard({ product }: ProjectCardProps) {
       </CardContent>
     </Card>
   );
-}
+});
+ProjectCard.displayName = "ProjectCard";
