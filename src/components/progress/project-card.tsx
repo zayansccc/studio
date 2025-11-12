@@ -24,52 +24,74 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import { Checkbox } from '../ui/checkbox';
+import { Label } from '../ui/label';
 
 interface ProjectCardProps {
   product: Product;
+  isExporting: boolean;
+  isSelected: boolean;
+  onSelectionChange: (productId: string, isSelected: boolean) => void;
 }
 
-export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({ product }, ref) => {
+export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({ product, isExporting, isSelected, onSelectionChange }, ref) => {
   const { updateProduct, removeProduct, getCompletionPercentage } = useProducts();
   const completionPercentage = getCompletionPercentage(product);
 
+  const cardId = `product-card-${product.id}`;
+
   return (
-    <div ref={ref}>
-      <Card className="w-full">
+    <div ref={ref} className={cn("h-full w-full", isExporting && "flex flex-col")}>
+      <Card className={cn("w-full h-full flex flex-col transition-all", isSelected && !isExporting && "ring-2 ring-primary ring-offset-2")}>
         <CardHeader 
           className="flex flex-row items-center justify-between space-y-0 rounded-t-lg p-4"
           style={{ backgroundColor: '#4F008C' }}
         >
+          <div className="flex-grow w-2/3">
             <Input
               value={product.name}
               onChange={(e) => updateProduct(product.id, { name: e.target.value })}
-              className="text-5xl font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent w-2/3 text-primary-foreground"
+              className="text-5xl font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent text-primary-foreground h-auto p-0"
             />
-          <div className="flex items-center gap-2">
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-destructive/80 hover:text-destructive-foreground">
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      This action cannot be undone. This will permanently delete the product
-                      "{product.name}" and all of its data.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => removeProduct(product.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
           </div>
+          {!isExporting && (
+            <div className="flex items-center gap-2">
+                <div className="flex items-center space-x-2 bg-primary-foreground/10 p-2 rounded-md">
+                    <Checkbox
+                        id={`select-${product.id}`}
+                        checked={isSelected}
+                        onCheckedChange={(checked) => onSelectionChange(product.id, !!checked)}
+                        className="border-primary-foreground data-[state=checked]:bg-accent data-[state=checked]:border-accent"
+                    />
+                    <Label htmlFor={`select-${product.id}`} className="text-sm font-medium text-primary-foreground cursor-pointer">
+                        Select for Export
+                    </Label>
+                </div>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-destructive/80 hover:text-destructive-foreground">
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete the product
+                        "{product.name}" and all of its data.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => removeProduct(product.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+            </div>
+          )}
         </CardHeader>
-        <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8 flex-grow">
           {/* Left Column */}
           <div className="flex flex-col gap-6">
             <div className="grid gap-2">
@@ -81,7 +103,7 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
               <Checklist product={product} />
             </div>
             
-            <Subtasks product={product} />
+            {!isExporting && <Subtasks product={product} />}
           </div>
 
           {/* Right Column */}
@@ -97,6 +119,7 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
                             "w-full justify-start text-left font-normal",
                             !product.startDate && "text-muted-foreground"
                           )}
+                          disabled={isExporting}
                         >
                           <CalendarIcon className="mr-2 h-4 w-4" />
                           {product.startDate ? format(parseISO(product.startDate), "PPP") : <span>Pick a date</span>}
@@ -122,6 +145,7 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
                             "w-full justify-start text-left font-normal",
                             !product.endDate && "text-muted-foreground"
                           )}
+                           disabled={isExporting}
                         >
                           <CalendarIcon className="mr-2 h-4 w-4" />
                           {product.endDate ? format(parseISO(product.endDate), "PPP") : <span>Pick a date</span>}
@@ -139,15 +163,17 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
                 </div>
             </div>
             
-            <div className="grid gap-2">
-                <label className="text-sm font-medium">Notes</label>
-                <Textarea 
-                    value={product.notes}
-                    onChange={(e) => updateProduct(product.id, { notes: e.target.value })}
-                    placeholder="Add any relevant notes for this product..."
-                    className="min-h-[160px] text-sm"
-                />
-            </div>
+            {!isExporting && (
+              <div className="grid gap-2">
+                  <label className="text-sm font-medium">Notes</label>
+                  <Textarea 
+                      value={product.notes}
+                      onChange={(e) => updateProduct(product.id, { notes: e.target.value })}
+                      placeholder="Add any relevant notes for this product..."
+                      className="min-h-[160px] text-sm"
+                  />
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>

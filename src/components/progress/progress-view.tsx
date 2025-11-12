@@ -3,15 +3,15 @@
 import { useRef, useState, forwardRef } from "react";
 import { useProducts } from "@/contexts/product-context";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Save, ChevronLeft, ChevronRight, ArrowDown, Download } from "lucide-react";
+import { PlusCircle, Save, ChevronLeft, ChevronRight, Download, Printer } from "lucide-react";
 import { ProjectCard } from "./project-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { exportAsJpg } from "@/lib/export";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 const PROJECTS_PER_PAGE = 3;
 
-// ForwardRef is needed to pass the ref to the underlying div
 const ExportWrapper = forwardRef<HTMLDivElement, { children: React.ReactNode, className?: string, style?: React.CSSProperties }>(({ children, ...props }, ref) => {
   return <div ref={ref} {...props}>{children}</div>
 });
@@ -20,14 +20,35 @@ ExportWrapper.displayName = 'ExportWrapper';
 export function ProgressView() {
   const { products, addProduct, saveSnapshot, loading } = useProducts();
   const [currentPage, setCurrentPage] = useState(0);
+  const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
+  const [isExporting, setIsExporting] = useState(false);
   const exportRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
-  const handleExport = () => {
-    if (exportRef.current) {
-      exportAsJpg(exportRef.current, `products-page-${currentPage + 1}`);
-      toast({ title: "Exporting as JPG", description: "Your download will start shortly." });
+  const handleSelectionChange = (productId: string, isSelected: boolean) => {
+    setSelectedProductIds(prev =>
+      isSelected ? [...prev, productId] : prev.filter(id => id !== productId)
+    );
+  };
+  
+  const handleExport = async () => {
+    const selectedProducts = products.filter(p => selectedProductIds.includes(p.id));
+    if (selectedProducts.length === 0) {
+      toast({ variant: "destructive", title: "No Products Selected", description: "Please select at least one product to print." });
+      return;
     }
+
+    setIsExporting(true);
+    toast({ title: "Preparing Download", description: `Exporting ${selectedProducts.length} selected products...` });
+
+    // The timeout ensures the DOM has updated to the export-ready state before capturing.
+    await new Promise(resolve => setTimeout(resolve, 100)); 
+
+    if (exportRef.current) {
+      await exportAsJpg(exportRef.current, 'product-selection');
+    }
+
+    setIsExporting(false);
   };
 
   if (loading) {
@@ -62,68 +83,102 @@ export function ProgressView() {
     setCurrentPage((prev) => Math.max(prev - 1, 0));
   };
 
+  const selectedForExport = products.filter(p => selectedProductIds.includes(p.id));
+  const numSelected = selectedForExport.length;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h2 className="text-2xl font-bold tracking-tight">Project Progress</h2>
-        <div className="flex flex-wrap gap-2">
-          <Button onClick={addProduct}><PlusCircle />Add Product</Button>
-          <Button variant="secondary" onClick={saveSnapshot}><Save />Save Weekly Snapshot</Button>
-          <Button variant="outline" onClick={handleExport}><Download />Download Page as JPG</Button>
-        </div>
-      </div>
-      
-      {products.length > 0 ? (
-        <>
-          <ExportWrapper ref={exportRef} className="space-y-6 bg-background p-4 rounded-lg">
-            {paginatedProducts.map((product, index) => (
-               <div key={product.id} className="animate-slide-in" style={{ animationDelay: `${index * 100}ms`}}>
-                <ProjectCard product={product} />
-               </div>
-            ))}
-          </ExportWrapper>
-          {totalPages > 1 && (
-            <div className="flex items-center justify-center space-x-2 py-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={goToPrevPage}
-                disabled={currentPage === 0}
-              >
-                <ChevronLeft className="h-4 w-4" />
-                Previous
-              </Button>
-              <span className="text-sm text-muted-foreground">
-                Page {currentPage + 1} of {totalPages}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={goToNextPage}
-                disabled={currentPage >= totalPages - 1}
-              >
-                Next
-                <ChevronRight className="h-4 w-4" />
-              </Button>
+    <>
+      {isExporting && (
+        <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center">
+            <div 
+              ref={exportRef} 
+              className="bg-background p-4"
+              style={{ width: '1920px', height: '1080px' }}
+            >
+              <div className={cn(
+                "flex h-full w-full items-center justify-center gap-4",
+                numSelected === 1 && "p-12",
+                numSelected === 2 && "p-8",
+                numSelected === 3 && "p-6",
+              )}>
+                 {selectedForExport.map(product => (
+                  <div key={product.id} className={cn(
+                      "flex-shrink-0",
+                      numSelected === 1 && "w-full h-full",
+                      numSelected === 2 && "w-1/2 h-full",
+                      numSelected === 3 && "w-1/3 h-full",
+                  )}>
+                      <ProjectCard 
+                        product={product} 
+                        isExporting={true}
+                        isSelected={false}
+                        onSelectionChange={() => {}}
+                      />
+                  </div>
+                ))}
+              </div>
             </div>
-          )}
-           {totalPages > 1 && currentPage < totalPages - 1 && (
-            <div className="flex justify-center">
-              <Button variant="ghost" onClick={goToNextPage}>
-                <ArrowDown className="h-5 w-5 mr-2" />
-                Next Page
-              </Button>
-            </div>
-          )}
-        </>
-      ) : (
-        <div className="flex flex-col items-center justify-center text-center py-16 border-2 border-dashed rounded-lg">
-            <h3 className="text-xl font-semibold">No Products Yet</h3>
-            <p className="text-muted-foreground mt-2 mb-4">Click "Add Product" to get started.</p>
-            <Button onClick={addProduct}><PlusCircle />Add Your First Product</Button>
         </div>
       )}
-    </div>
+
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <h2 className="text-2xl font-bold tracking-tight">Project Progress</h2>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={addProduct}><PlusCircle />Add Product</Button>
+            <Button variant="secondary" onClick={saveSnapshot}><Save />Save Weekly Snapshot</Button>
+            <Button variant="outline" onClick={handleExport} disabled={selectedProductIds.length === 0}><Printer />Print the selection</Button>
+          </div>
+        </div>
+        
+        {products.length > 0 ? (
+          <>
+            <div className="space-y-6">
+              {paginatedProducts.map((product, index) => (
+                <div key={product.id} className="animate-slide-in" style={{ animationDelay: `${index * 100}ms`}}>
+                  <ProjectCard 
+                    product={product} 
+                    isSelected={selectedProductIds.includes(product.id)}
+                    onSelectionChange={handleSelectionChange}
+                    isExporting={false}
+                  />
+                </div>
+              ))}
+            </div>
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center space-x-2 py-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={goToPrevPage}
+                  disabled={currentPage === 0}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  Previous
+                </Button>
+                <span className="text-sm text-muted-foreground">
+                  Page {currentPage + 1} of {totalPages}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={goToNextPage}
+                  disabled={currentPage >= totalPages - 1}
+                >
+                  Next
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="flex flex-col items-center justify-center text-center py-16 border-2 border-dashed rounded-lg">
+              <h3 className="text-xl font-semibold">No Products Yet</h3>
+              <p className="text-muted-foreground mt-2 mb-4">Click "Add Product" to get started.</p>
+              <Button onClick={addProduct}><PlusCircle />Add Your First Product</Button>
+          </div>
+        )}
+      </div>
+    </>
   );
 }
