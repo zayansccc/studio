@@ -66,6 +66,14 @@ export function ProgressView() {
     setSelectedProductIds([]);
   };
 
+  const goToNextPage = () => {
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages - 1));
+  };
+
+  const goToPrevPage = () => {
+    setCurrentPage((prev) => Math.max(prev - 1, 0));
+  };
+
   if (loading) {
     return (
       <div className="flex flex-col gap-6">
