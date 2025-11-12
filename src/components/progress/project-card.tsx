@@ -104,12 +104,12 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
           {/* Left Column */}
           <div className="flex flex-col gap-6">
             <div className="grid gap-2">
-              <label className="text-sm font-medium">Main Progress</label>
+              <label className={cn("font-medium", isExporting ? "text-xs" : "text-sm")}>Main Progress</label>
               <div className="flex items-center gap-4">
                   <Progress value={completionPercentage} className="w-full h-3" />
-                  <span className="text-sm font-semibold text-primary">{completionPercentage}%</span>
+                  <span className={cn("font-semibold text-primary", isExporting ? "text-xs" : "text-sm")}>{completionPercentage}%</span>
               </div>
-              <Checklist product={product} />
+              <Checklist product={product} isExporting={isExporting} />
             </div>
             
             {!isExporting && <Subtasks product={product} />}
@@ -119,13 +119,14 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
           <div className="flex flex-col gap-6">
             <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                    <label className="text-sm font-medium">Start Date</label>
+                    <label className={cn("font-medium", isExporting ? "text-xs" : "text-sm")}>Start Date</label>
                      <Popover>
                       <PopoverTrigger asChild>
                         <Button
                           variant={"outline"}
                           className={cn(
                             "w-full justify-start text-left font-normal",
+                             isExporting ? "text-xs p-2 h-auto" : "text-sm",
                             !product.startDate && "text-muted-foreground"
                           )}
                           disabled={isExporting}
@@ -145,13 +146,14 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
                     </Popover>
                 </div>
                 <div className="grid gap-2">
-                    <label className="text-sm font-medium">End Date</label>
+                    <label className={cn("font-medium", isExporting ? "text-xs" : "text-sm")}>End Date</label>
                     <Popover>
                       <PopoverTrigger asChild>
                         <Button
                           variant={"outline"}
                           className={cn(
                             "w-full justify-start text-left font-normal",
+                            isExporting ? "text-xs p-2 h-auto" : "text-sm",
                             !product.endDate && "text-muted-foreground"
                           )}
                            disabled={isExporting}

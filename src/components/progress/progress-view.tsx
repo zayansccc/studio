@@ -111,9 +111,6 @@ export function ProgressView() {
             >
               <div className={cn(
                 "flex flex-col h-full w-full items-center justify-center gap-4",
-                numSelected === 1 && "p-12",
-                numSelected === 2 && "p-8",
-                numSelected === 3 && "p-6",
               )}>
                  {productsToExport.map(product => (
                   <div key={product.id} className={cn(
