@@ -110,17 +110,17 @@ export function ProgressView() {
               style={{ width: '1920px', height: '1080px' }}
             >
               <div className={cn(
-                "flex flex-row h-full w-full items-center justify-center gap-4",
+                "flex flex-col h-full w-full items-center justify-center gap-4",
                 numSelected === 1 && "p-12",
                 numSelected === 2 && "p-8",
                 numSelected === 3 && "p-6",
               )}>
                  {productsToExport.map(product => (
                   <div key={product.id} className={cn(
-                      "h-full flex-shrink-0",
-                      numSelected === 1 && "w-full",
-                      numSelected === 2 && "w-1/2",
-                      numSelected === 3 && "w-1/3",
+                      "w-full flex-shrink-0",
+                      numSelected === 1 && "h-full",
+                      numSelected === 2 && "h-1/2",
+                      numSelected === 3 && "h-1/3",
                   )}>
                       <ProjectCard 
                         product={product} 
