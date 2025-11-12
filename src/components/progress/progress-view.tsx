@@ -3,7 +3,7 @@
 import { useRef, useState, forwardRef } from "react";
 import { useProducts } from "@/contexts/product-context";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Save, ChevronLeft, ChevronRight, Printer } from "lucide-react";
+import { PlusCircle, Save, ChevronLeft, ChevronRight, Printer, CheckSquare, XSquare } from "lucide-react";
 import { ProjectCard } from "./project-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { exportAsJpg } from "@/lib/export";
@@ -58,6 +58,14 @@ export function ProgressView() {
     setProductsToExport([]);
   };
 
+  const selectAll = () => {
+    setSelectedProductIds(products.map(p => p.id));
+  };
+
+  const clearSelection = () => {
+    setSelectedProductIds([]);
+  };
+
   if (loading) {
     return (
       <div className="flex flex-col gap-6">
@@ -82,14 +90,6 @@ export function ProgressView() {
     (currentPage + 1) * PROJECTS_PER_PAGE
   );
 
-  const goToNextPage = () => {
-    setCurrentPage((prev) => Math.min(prev + 1, totalPages - 1));
-  };
-
-  const goToPrevPage = () => {
-    setCurrentPage((prev) => Math.max(prev - 1, 0));
-  };
-
   const numSelected = productsToExport.length;
 
   return (
@@ -99,20 +99,20 @@ export function ProgressView() {
             <div 
               ref={exportRef} 
               className="bg-background p-4"
-              style={{ width: '1080px', height: '1920px' }}
+              style={{ width: '1920px', height: '1080px' }}
             >
               <div className={cn(
-                "flex flex-col h-full w-full items-center justify-center gap-4",
+                "flex flex-row h-full w-full items-center justify-center gap-4",
                 numSelected === 1 && "p-12",
                 numSelected === 2 && "p-8",
                 numSelected === 3 && "p-6",
               )}>
                  {productsToExport.map(product => (
                   <div key={product.id} className={cn(
-                      "flex-shrink-0 w-full",
-                      numSelected === 1 && "h-full",
-                      numSelected === 2 && "h-1/2",
-                      numSelected === 3 && "h-1/3",
+                      "h-full flex-shrink-0",
+                      numSelected === 1 && "w-full",
+                      numSelected === 2 && "w-1/2",
+                      numSelected === 3 && "w-1/3",
                   )}>
                       <ProjectCard 
                         product={product} 
@@ -133,8 +133,19 @@ export function ProgressView() {
           <div className="flex flex-wrap gap-2">
             <Button onClick={addProduct}><PlusCircle />Add Product</Button>
             <Button variant="secondary" onClick={saveSnapshot}><Save />Save Weekly Snapshot</Button>
-            <Button variant="outline" onClick={handleExport} disabled={selectedProductIds.length === 0}><Printer />Print the selection</Button>
           </div>
+        </div>
+
+         <div className="flex flex-wrap gap-2 items-center">
+            <Button variant="outline" onClick={handleExport} disabled={selectedProductIds.length === 0}>
+                <Printer />Print the selection ({selectedProductIds.length})
+            </Button>
+            <Button variant="ghost" onClick={selectAll} disabled={products.length === 0}>
+                <CheckSquare /> Select All
+            </Button>
+            <Button variant="ghost" onClick={clearSelection} disabled={selectedProductIds.length === 0}>
+                <XSquare /> Clear Selection
+            </Button>
         </div>
         
         {products.length > 0 ? (
