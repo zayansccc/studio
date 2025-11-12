@@ -45,14 +45,20 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
     <div ref={ref} className={cn("h-full w-full", isExporting && "flex flex-col")}>
       <Card className={cn("w-full h-full flex flex-col transition-all", isSelected && !isExporting && "ring-2 ring-primary ring-offset-2")}>
         <CardHeader 
-          className="flex flex-row items-center justify-between space-y-0 rounded-t-lg p-4"
+          className={cn(
+            "flex flex-row items-center justify-between space-y-0 rounded-t-lg p-4",
+            isExporting && "p-3"
+          )}
           style={{ backgroundColor: '#4F008C' }}
         >
           <div className="flex-grow w-2/3">
             <Input
               value={product.name}
               onChange={(e) => updateProduct(product.id, { name: e.target.value })}
-              className="text-5xl font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent text-primary-foreground h-auto p-0"
+              className={cn(
+                "font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent text-primary-foreground h-auto p-0",
+                isExporting ? "text-3xl" : "text-5xl"
+              )}
             />
           </div>
           {!isExporting && (
@@ -91,7 +97,10 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
             </div>
           )}
         </CardHeader>
-        <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8 flex-grow">
+        <CardContent className={cn(
+          "grid grid-cols-1 md:grid-cols-2 gap-8 flex-grow",
+          isExporting ? "p-4 gap-4" : "p-6"
+        )}>
           {/* Left Column */}
           <div className="flex flex-col gap-6">
             <div className="grid gap-2">
@@ -181,3 +190,5 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
   );
 });
 ProjectCard.displayName = "ProjectCard";
+
+    
