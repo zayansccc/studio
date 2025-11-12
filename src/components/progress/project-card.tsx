@@ -46,23 +46,45 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
       <Card className={cn("w-full h-full flex flex-col transition-all", isSelected && !isExporting && "ring-2 ring-primary ring-offset-2")}>
         <CardHeader 
           className={cn(
-            "flex flex-col xl:flex-row items-start xl:items-center justify-between space-y-2 xl:space-y-0 rounded-t-lg p-4",
-            isExporting ? "p-3" : ""
+            "flex flex-col xl:flex-row items-start xl:items-center justify-between space-y-2 xl:space-y-0 rounded-t-lg",
+            isExporting ? "p-3" : "p-4"
           )}
           style={{ backgroundColor: '#4F008C' }}
         >
           <div className="flex-grow w-full xl:w-1/3">
-            <Input
-              value={product.name}
-              onChange={(e) => updateProduct(product.id, { name: e.target.value })}
-              className={cn(
-                "font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent text-primary-foreground h-auto p-0",
-                isExporting ? "text-3xl" : "text-5xl"
-              )}
-              disabled={isExporting}
-            />
+             {isExporting ? (
+                <h2 className="font-bold text-3xl text-primary-foreground p-0 h-auto">
+                    {product.name}
+                </h2>
+             ) : (
+                <Input
+                value={product.name}
+                onChange={(e) => updateProduct(product.id, { name: e.target.value })}
+                className={cn(
+                    "font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent text-primary-foreground h-auto p-0",
+                    isExporting ? "text-3xl" : "text-5xl"
+                )}
+                disabled={isExporting}
+                />
+             )}
           </div>
-          {!isExporting && (
+
+          {isExporting ? (
+             <div className="flex items-center gap-4 pt-1">
+                <div className="flex items-center gap-2 text-primary-foreground/90">
+                    <CalendarIcon className="h-4 w-4" />
+                    <span className="text-xs font-medium">
+                        Start: {product.startDate ? format(parseISO(product.startDate), "PPP") : 'N/A'}
+                    </span>
+                </div>
+                 <div className="flex items-center gap-2 text-primary-foreground/90">
+                    <CalendarIcon className="h-4 w-4" />
+                    <span className="text-xs font-medium">
+                        End: {product.endDate ? format(parseISO(product.endDate), "PPP") : 'N/A'}
+                    </span>
+                </div>
+            </div>
+          ) : (
             <div className="flex flex-wrap items-center gap-2">
                 <div className="flex items-center space-x-2 bg-primary-foreground/10 p-2 rounded-md">
                     <Checkbox
@@ -147,10 +169,10 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
         </CardHeader>
         <CardContent className={cn(
           "grid grid-cols-1 md:grid-cols-2 gap-8 flex-grow",
-          isExporting ? "p-4 gap-4" : "p-6"
+          isExporting ? "p-4 gap-4 md:grid-cols-1" : "p-6"
         )}>
-          {/* Left Column */}
-          <div className="flex flex-col gap-6">
+          {/* Left Column / Full Width on Export */}
+          <div className="flex flex-col gap-6 md:col-span-2">
             <div className="grid gap-2">
               <label className={cn("font-medium", isExporting ? "text-xs" : "text-sm")}>Main Progress</label>
               <div className="flex items-center gap-4">
@@ -163,60 +185,23 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
             {!isExporting && <Subtasks product={product} />}
           </div>
 
-          {/* Right Column */}
-          <div className="flex flex-col gap-6">
-            {isExporting && (
-                <div className="grid grid-cols-2 gap-4">
-                    <div className="grid gap-2">
-                        <label className={cn("font-medium", isExporting ? "text-xs" : "text-sm")}>Start Date</label>
-                         <Button
-                          variant={"outline"}
-                          className={cn(
-                            "w-full justify-start text-left font-normal",
-                             isExporting ? "text-xs p-2 h-auto" : "text-sm",
-                            !product.startDate && "text-muted-foreground"
-                          )}
-                          disabled={isExporting}
-                        >
-                          <CalendarIcon className="mr-2 h-4 w-4" />
-                          {product.startDate ? format(parseISO(product.startDate), "PPP") : <span>Pick a date</span>}
-                        </Button>
-                    </div>
-                    <div className="grid gap-2">
-                        <label className={cn("font-medium", isExporting ? "text-xs" : "text-sm")}>End Date</label>
-                        <Button
-                          variant={"outline"}
-                          className={cn(
-                            "w-full justify-start text-left font-normal",
-                            isExporting ? "text-xs p-2 h-auto" : "text-sm",
-                            !product.endDate && "text-muted-foreground"
-                          )}
-                           disabled={isExporting}
-                        >
-                          <CalendarIcon className="mr-2 h-4 w-4" />
-                          {product.endDate ? format(parseISO(product.endDate), "PPP") : <span>Pick a date</span>}
-                        </Button>
-                    </div>
+          {/* Right Column (App view only) */}
+           {!isExporting && (
+              <div className="flex flex-col gap-6">
+                <div className="grid gap-2">
+                    <label className="text-sm font-medium">Notes</label>
+                    <Textarea 
+                        value={product.notes}
+                        onChange={(e) => updateProduct(product.id, { notes: e.target.value })}
+                        placeholder="Add any relevant notes for this product..."
+                        className="min-h-[160px] text-sm"
+                    />
                 </div>
-            )}
-            
-            {!isExporting && (
-              <div className="grid gap-2">
-                  <label className="text-sm font-medium">Notes</label>
-                  <Textarea 
-                      value={product.notes}
-                      onChange={(e) => updateProduct(product.id, { notes: e.target.value })}
-                      placeholder="Add any relevant notes for this product..."
-                      className="min-h-[160px] text-sm"
-                  />
               </div>
-            )}
-          </div>
+           )}
         </CardContent>
       </Card>
     </div>
   );
 });
 ProjectCard.displayName = "ProjectCard";
-
-    
