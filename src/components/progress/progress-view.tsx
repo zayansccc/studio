@@ -3,7 +3,7 @@
 import { useRef, useState, forwardRef } from "react";
 import { useProducts } from "@/contexts/product-context";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Save, ChevronLeft, ChevronRight, Download, Printer } from "lucide-react";
+import { PlusCircle, Save, ChevronLeft, ChevronRight, Printer } from "lucide-react";
 import { ProjectCard } from "./project-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { exportAsJpg } from "@/lib/export";
@@ -21,6 +21,7 @@ export function ProgressView() {
   const { products, addProduct, saveSnapshot, loading } = useProducts();
   const [currentPage, setCurrentPage] = useState(0);
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
+  const [productsToExport, setProductsToExport] = useState<typeof products>([]);
   const [isExporting, setIsExporting] = useState(false);
   const exportRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
@@ -38,17 +39,23 @@ export function ProgressView() {
       return;
     }
 
-    setIsExporting(true);
     toast({ title: "Preparing Download", description: `Exporting ${selectedProducts.length} selected products...` });
 
-    // The timeout ensures the DOM has updated to the export-ready state before capturing.
-    await new Promise(resolve => setTimeout(resolve, 100)); 
+    const CHUNK_SIZE = 3;
+    for (let i = 0; i < selectedProducts.length; i += CHUNK_SIZE) {
+        const chunk = selectedProducts.slice(i, i + CHUNK_SIZE);
+        setProductsToExport(chunk);
+        setIsExporting(true);
 
-    if (exportRef.current) {
-      await exportAsJpg(exportRef.current, 'product-selection');
+        await new Promise(resolve => setTimeout(resolve, 100));
+
+        if (exportRef.current) {
+            await exportAsJpg(exportRef.current, `product-selection-page-${Math.floor(i / CHUNK_SIZE) + 1}`);
+        }
     }
 
     setIsExporting(false);
+    setProductsToExport([]);
   };
 
   if (loading) {
@@ -83,8 +90,7 @@ export function ProgressView() {
     setCurrentPage((prev) => Math.max(prev - 1, 0));
   };
 
-  const selectedForExport = products.filter(p => selectedProductIds.includes(p.id));
-  const numSelected = selectedForExport.length;
+  const numSelected = productsToExport.length;
 
   return (
     <>
@@ -93,20 +99,20 @@ export function ProgressView() {
             <div 
               ref={exportRef} 
               className="bg-background p-4"
-              style={{ width: '1920px', height: '1080px' }}
+              style={{ width: '1080px', height: '1920px' }}
             >
               <div className={cn(
-                "flex h-full w-full items-center justify-center gap-4",
+                "flex flex-col h-full w-full items-center justify-center gap-4",
                 numSelected === 1 && "p-12",
                 numSelected === 2 && "p-8",
                 numSelected === 3 && "p-6",
               )}>
-                 {selectedForExport.map(product => (
+                 {productsToExport.map(product => (
                   <div key={product.id} className={cn(
-                      "flex-shrink-0",
-                      numSelected === 1 && "w-full h-full",
-                      numSelected === 2 && "w-1/2 h-full",
-                      numSelected === 3 && "w-1/3 h-full",
+                      "flex-shrink-0 w-full",
+                      numSelected === 1 && "h-full",
+                      numSelected === 2 && "h-1/2",
+                      numSelected === 3 && "h-1/3",
                   )}>
                       <ProjectCard 
                         product={product} 
