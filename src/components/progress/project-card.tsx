@@ -46,14 +46,22 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
       <Card className={cn("w-full h-full flex flex-col transition-all", isSelected && !isExporting && "ring-2 ring-primary ring-offset-2")}>
         <CardHeader 
           className={cn(
-            "flex flex-col xl:flex-row items-start xl:items-center justify-between space-y-2 xl:space-y-0 rounded-t-lg",
+            "flex flex-row items-center justify-between gap-4 rounded-t-lg",
             isExporting ? "p-3" : "p-4"
           )}
           style={{ backgroundColor: '#4F008C' }}
         >
-          <div className="flex-grow w-full xl:w-1/3">
+          <div className="flex items-center gap-3 flex-grow w-full xl:w-1/3">
+             {!isExporting && (
+                <Checkbox
+                    id={`select-${product.id}`}
+                    checked={isSelected}
+                    onCheckedChange={(checked) => onSelectionChange(product.id, !!checked)}
+                    className="border-primary-foreground data-[state=checked]:bg-accent data-[state=checked]:border-accent"
+                />
+             )}
              {isExporting ? (
-                <h2 className="font-bold text-3xl text-primary-foreground p-0 h-auto">
+                <h2 className="font-bold text-primary-foreground p-0 h-auto text-3xl">
                     {product.name}
                 </h2>
              ) : (
@@ -61,8 +69,7 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
                 value={product.name}
                 onChange={(e) => updateProduct(product.id, { name: e.target.value })}
                 className={cn(
-                    "font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent text-primary-foreground h-auto p-0",
-                    isExporting ? "text-3xl" : "text-5xl"
+                    "font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent text-primary-foreground h-auto p-0 text-5xl"
                 )}
                 disabled={isExporting}
                 />
@@ -70,7 +77,7 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
           </div>
 
           {isExporting ? (
-             <div className="flex items-center gap-4 pt-1">
+             <div className="flex items-center gap-4 pt-1 flex-shrink-0">
                 <div className="flex items-center gap-2 text-primary-foreground/90">
                     <CalendarIcon className="h-4 w-4" />
                     <span className="text-xs font-medium">
@@ -85,19 +92,7 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
                 </div>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center space-x-2 bg-primary-foreground/10 p-2 rounded-md">
-                    <Checkbox
-                        id={`select-${product.id}`}
-                        checked={isSelected}
-                        onCheckedChange={(checked) => onSelectionChange(product.id, !!checked)}
-                        className="border-primary-foreground data-[state=checked]:bg-accent data-[state=checked]:border-accent"
-                    />
-                    <Label htmlFor={`select-${product.id}`} className="text-sm font-medium text-primary-foreground cursor-pointer">
-                        Select for Export
-                    </Label>
-                </div>
-
+            <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
                  <Popover>
                   <PopoverTrigger asChild>
                     <Button
@@ -169,10 +164,10 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
         </CardHeader>
         <CardContent className={cn(
           "grid grid-cols-1 md:grid-cols-2 gap-8 flex-grow",
-          isExporting ? "p-4 gap-4 md:grid-cols-1" : "p-6"
+          isExporting ? "p-4 gap-4" : "p-6"
         )}>
-          {/* Left Column / Full Width on Export */}
-          <div className="flex flex-col gap-6 md:col-span-2">
+          {/* Tasks Column */}
+          <div className="flex flex-col gap-6">
             <div className="grid gap-2">
               <label className={cn("font-medium", isExporting ? "text-xs" : "text-sm")}>Main Progress</label>
               <div className="flex items-center gap-4">
@@ -181,23 +176,26 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
               </div>
               <Checklist product={product} isExporting={isExporting} />
             </div>
-            
             {!isExporting && <Subtasks product={product} />}
           </div>
 
-          {/* Right Column (App view only) */}
-           {!isExporting && (
+          {/* Notes Column */}
+           {!isExporting ? (
               <div className="flex flex-col gap-6">
-                <div className="grid gap-2">
+                <div className="grid gap-2 h-full">
                     <label className="text-sm font-medium">Notes</label>
                     <Textarea 
                         value={product.notes}
                         onChange={(e) => updateProduct(product.id, { notes: e.target.value })}
                         placeholder="Add any relevant notes for this product..."
-                        className="min-h-[160px] text-sm"
+                        className="min-h-[160px] text-sm flex-grow"
                     />
                 </div>
               </div>
+           ) : (
+             <div className="md:col-span-2">
+                {/* This div is to make the checklist take full width on export */}
+             </div>
            )}
         </CardContent>
       </Card>
