@@ -46,12 +46,12 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
       <Card className={cn("w-full h-full flex flex-col transition-all", isSelected && !isExporting && "ring-2 ring-primary ring-offset-2")}>
         <CardHeader 
           className={cn(
-            "flex flex-row items-center justify-between space-y-0 rounded-t-lg p-4",
-            isExporting && "p-3"
+            "flex flex-col xl:flex-row items-start xl:items-center justify-between space-y-2 xl:space-y-0 rounded-t-lg p-4",
+            isExporting ? "p-3" : ""
           )}
           style={{ backgroundColor: '#4F008C' }}
         >
-          <div className="flex-grow w-2/3">
+          <div className="flex-grow w-full xl:w-1/3">
             <Input
               value={product.name}
               onChange={(e) => updateProduct(product.id, { name: e.target.value })}
@@ -59,10 +59,11 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
                 "font-bold border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent text-primary-foreground h-auto p-0",
                 isExporting ? "text-3xl" : "text-5xl"
               )}
+              disabled={isExporting}
             />
           </div>
           {!isExporting && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
                 <div className="flex items-center space-x-2 bg-primary-foreground/10 p-2 rounded-md">
                     <Checkbox
                         id={`select-${product.id}`}
@@ -74,6 +75,53 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
                         Select for Export
                     </Label>
                 </div>
+
+                 <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "justify-start text-left font-normal bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground border-primary-foreground/50",
+                        !product.startDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {product.startDate ? `Start: ${format(parseISO(product.startDate), "PPP")}`: <span>Pick a start date</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0">
+                    <Calendar
+                      mode="single"
+                      selected={product.startDate ? parseISO(product.startDate) : undefined}
+                      onSelect={(date) => updateProduct(product.id, { startDate: date?.toISOString() ?? '' })}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "justify-start text-left font-normal bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground border-primary-foreground/50",
+                        !product.endDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {product.endDate ? `End: ${format(parseISO(product.endDate), "PPP")}`: <span>Pick an end date</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0">
+                    <Calendar
+                      mode="single"
+                      selected={product.endDate ? parseISO(product.endDate) : undefined}
+                      onSelect={(date) => updateProduct(product.id, { endDate: date?.toISOString() ?? '' })}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-destructive/80 hover:text-destructive-foreground">
@@ -117,12 +165,11 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
 
           {/* Right Column */}
           <div className="flex flex-col gap-6">
-            <div className="grid grid-cols-2 gap-4">
-                <div className="grid gap-2">
-                    <label className={cn("font-medium", isExporting ? "text-xs" : "text-sm")}>Start Date</label>
-                     <Popover>
-                      <PopoverTrigger asChild>
-                        <Button
+            {isExporting && (
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="grid gap-2">
+                        <label className={cn("font-medium", isExporting ? "text-xs" : "text-sm")}>Start Date</label>
+                         <Button
                           variant={"outline"}
                           className={cn(
                             "w-full justify-start text-left font-normal",
@@ -134,21 +181,9 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
                           <CalendarIcon className="mr-2 h-4 w-4" />
                           {product.startDate ? format(parseISO(product.startDate), "PPP") : <span>Pick a date</span>}
                         </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0">
-                        <Calendar
-                          mode="single"
-                          selected={product.startDate ? parseISO(product.startDate) : undefined}
-                          onSelect={(date) => updateProduct(product.id, { startDate: date?.toISOString() ?? '' })}
-                          initialFocus
-                        />
-                      </PopoverContent>
-                    </Popover>
-                </div>
-                <div className="grid gap-2">
-                    <label className={cn("font-medium", isExporting ? "text-xs" : "text-sm")}>End Date</label>
-                    <Popover>
-                      <PopoverTrigger asChild>
+                    </div>
+                    <div className="grid gap-2">
+                        <label className={cn("font-medium", isExporting ? "text-xs" : "text-sm")}>End Date</label>
                         <Button
                           variant={"outline"}
                           className={cn(
@@ -161,18 +196,9 @@ export const ProjectCard = React.forwardRef<HTMLDivElement, ProjectCardProps>(({
                           <CalendarIcon className="mr-2 h-4 w-4" />
                           {product.endDate ? format(parseISO(product.endDate), "PPP") : <span>Pick a date</span>}
                         </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0">
-                        <Calendar
-                          mode="single"
-                          selected={product.endDate ? parseISO(product.endDate) : undefined}
-                          onSelect={(date) => updateProduct(product.id, { endDate: date?.toISOString() ?? '' })}
-                          initialFocus
-                        />
-                      </PopoverContent>
-                    </Popover>
+                    </div>
                 </div>
-            </div>
+            )}
             
             {!isExporting && (
               <div className="grid gap-2">

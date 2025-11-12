@@ -15,7 +15,10 @@ export function Checklist({ product, isExporting }: ChecklistProps) {
     const { updateStandardTask } = useProducts();
 
     return (
-        <div className={cn("pt-2", isExporting ? "space-y-1" : "space-y-3")}>
+        <div className={cn(
+            "pt-2",
+            isExporting ? "grid grid-cols-2 gap-x-4 gap-y-1" : "space-y-3"
+        )}>
             {product.standardTasks.map((task) => (
                 <div key={task.id} className="flex items-center space-x-3">
                     <Checkbox
